@@ -24,7 +24,10 @@ function login(req, res) {
         return res.status(500).send('Discord login is not configured yet.');
     }
 
-    const state = crypto.randomBytes(16).toString('hex');
+    // Where to land after login rides inside the CSRF state, so it can't be
+    // tampered with. Only known pages are allowed (no open redirect).
+    const next = req.query?.next === 'admin' ? '.admin' : '';
+    const state = crypto.randomBytes(16).toString('hex') + next;
     res.setHeader('Set-Cookie', createStateCookie(state));
 
     const authorizeUrl = new URL('https://discord.com/api/oauth2/authorize');
@@ -79,7 +82,7 @@ async function callback(req, res) {
             clearStateCookie(),
             createSessionCookie({ id: user.id, name: user.global_name || user.username, avatar })
         ]);
-        redirect(res, '/');
+        redirect(res, state.endsWith('.admin') ? '/admin.html' : '/');
     } catch {
         res.setHeader('Set-Cookie', clearStateCookie());
         redirect(res, '/?discord_error=1');

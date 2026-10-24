@@ -6,7 +6,7 @@ import { readSession, OWNER_DISCORD_ID } from './_session.js';
 import { redisConfigured, redisCommand, redisPipeline } from './_redis.js';
 import { getClientIp, hashIp } from './_ip.js';
 import { reactionsKey, reactorKey, summarizeReactions } from './_reactions.js';
-import { isBanned } from './_bans.js';
+import { isBanned, logBlocked } from './_bans.js';
 import { containsSlur } from './_filter.js';
 
 const GUESTBOOK_ENABLED = true;
@@ -165,6 +165,7 @@ async function sign(req, res) {
         return res.status(403).json({ error: 'Blocked' });
     }
     if (containsSlur(name) || containsSlur(message)) {
+        await logBlocked(req, { where: 'guestbook', name: containsSlur(name) ? null : name });
         return res.status(400).json({ error: "That's not allowed here." });
     }
 

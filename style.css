@@ -419,3 +419,13 @@ input[type=range]::-moz-range-thumb { height: 13px; width: 13px; border-radius: 
 
     .error-code { font-size: 36px; gap: 12px; }
 }
+/* --- Admin --- */
+.admin-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
+.admin-title { font-family: 'Fraunces', serif; font-size: 28px; font-weight: 600; }
+.admin-gate { font-size: 13px; color: var(--text-muted); padding: 10px 0 26px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.admin-stat { font-size: 14px; color: var(--text); margin-bottom: 6px; }
+.admin-stat span { font-weight: 700; color: var(--accent); }
+.admin-sub { font-size: 11px; color: var(--text-muted); margin-top: 4px; }
+.admin-ids { font-size: 11px; color: var(--text-muted); margin-top: 4px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; word-break: break-all; }
+.admin-count { letter-spacing: 0; }
+.wall-action-btn:disabled { opacity: 0.5; cursor: default; }

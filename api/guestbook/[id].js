@@ -8,7 +8,7 @@ import crypto from 'crypto';
 import { readSession, safeEqual, OWNER_DISCORD_ID } from '../_session.js';
 import { redisConfigured, redisCommand } from '../_redis.js';
 import { REACTION_EMOJIS, reactionsKey, reactorKey, summarizeReactions } from '../_reactions.js';
-import { isBanned, banAuthor } from '../_bans.js';
+import { isBanned, banAuthor, logBlocked } from '../_bans.js';
 import { containsSlur } from '../_filter.js';
 
 const IP_HASH_SALT = process.env.IP_HASH_SALT || 'bloxforlife-default-salt';
@@ -102,7 +102,10 @@ export default async function handler(req, res) {
                 // Pre-ban-feature note with nothing stored to ban by.
                 return res.status(200).json({ ok: true, banned: false });
             }
-            const removed = await banAuthor({ ipHash: entry.ipHash || null, discordId: entry.discordId || null });
+            const removed = await banAuthor(
+                { ipHash: entry.ipHash || null, discordId: entry.discordId || null },
+                { name: entry.name, avatar: entry.discordAvatar, sample: entry.message, source: 'guestbook' }
+            );
             return res.status(200).json({ ok: true, banned: true, ...removed });
         }
         return res.status(200).json({ ok: true });
@@ -119,6 +122,7 @@ export default async function handler(req, res) {
         return res.status(400).json({ error: 'Too long' });
     }
     if (containsSlur(message)) {
+        await logBlocked(req, { where: 'guestbook edit', name: entry.name });
         return res.status(400).json({ error: "That's not allowed here." });
     }
 

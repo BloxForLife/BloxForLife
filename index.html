@@ -675,6 +675,14 @@
                 label.textContent = discordMe.isOwner ? `${discordMe.name} (you)` : discordMe.name;
                 area.appendChild(label);
 
+                if (discordMe.isOwner) {
+                    const admin = document.createElement('a');
+                    admin.href = '/admin.html';
+                    admin.className = 'discord-logout-link';
+                    admin.textContent = 'Admin';
+                    area.appendChild(admin);
+                }
+
                 const logout = document.createElement('a');
                 logout.href = '/api/discord/logout';
                 logout.className = 'discord-logout-link';

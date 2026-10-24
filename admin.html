@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex">
+    <title>Admin — BloxForLife</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <div class="profile animate-in">
+
+            <div class="admin-head">
+                <h1 class="admin-title">Admin</h1>
+                <a href="index.html" class="discord-logout-link">back to site</a>
+            </div>
+
+            <div id="admin-gate" class="admin-gate">Checking who you are…</div>
+
+            <div id="admin-panel" style="display: none;">
+                <div class="divider"></div>
+
+                <section class="profile-section">
+                    <div class="eyebrow">Filter</div>
+                    <div class="admin-stat"><span id="blocked-count">0</span> message(s) blocked by the slur filter</div>
+                    <div class="admin-sub">Recent attempts (the text itself is never stored):</div>
+                    <div class="guestbook-wall" id="blocked-list"></div>
+                </section>
+
+                <div class="divider"></div>
+
+                <section class="profile-section">
+                    <div class="eyebrow">Bans <span id="ban-count" class="admin-count"></span></div>
+                    <div class="guestbook-wall" id="ban-list"></div>
+                </section>
+
+                <div class="divider"></div>
+
+                <section class="profile-section">
+                    <div class="eyebrow">Ban manually</div>
+                    <form id="manual-ban" class="guestbook-form">
+                        <input type="text" id="ban-ip" class="guestbook-input" placeholder="IP hash (16 characters, from a Discord embed)" maxlength="16" autocomplete="off" spellcheck="false">
+                        <input type="text" id="ban-discord" class="guestbook-input" placeholder="Discord ID (optional)" maxlength="21" inputmode="numeric" autocomplete="off">
+                        <input type="text" id="ban-name" class="guestbook-input" placeholder="Note to self, e.g. who this is (optional)" maxlength="40" autocomplete="off">
+                        <button type="submit" class="ctrl-btn guestbook-submit">Ban</button>
+                        <div class="guestbook-status" id="manual-ban-status"></div>
+                    </form>
+                </section>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        function timeAgo(ts) {
+            if (!ts) return 'before ban records';
+            const s = Math.max(0, Math.floor((Date.now() - ts) / 1000));
+            if (s < 60) return 'just now';
+            const m = Math.floor(s / 60);
+            if (m < 60) return `${m}m ago`;
+            const h = Math.floor(m / 60);
+            if (h < 24) return `${h}h ago`;
+            return `${Math.floor(h / 24)}d ago`;
+        }
+
+        function el(tag, className, text) {
+            const node = document.createElement(tag);
+            if (className) node.className = className;
+            if (text !== undefined) node.textContent = text;
+            return node;
+        }
+
+        function idLine(item) {
+            const parts = [];
+            if (item.ipHash) parts.push(`IP ${item.ipHash}`);
+            if (item.discordId) parts.push(`Discord ${item.discordId}`);
+            return el('div', 'admin-ids', parts.join(' · '));
+        }
+
+        function entryHead(name, avatar, ts) {
+            const head = el('div', 'wall-entry-head');
+            if (avatar) {
+                const img = el('img', 'wall-entry-avatar');
+                img.src = avatar;
+                img.alt = '';
+                head.appendChild(img);
+            }
+            head.appendChild(el('span', 'wall-entry-name', name));
+            head.appendChild(el('span', 'wall-entry-time', timeAgo(ts)));
+            return head;
+        }
+
+        async function adminPost(body) {
+            const res = await fetch('/api/admin', {
+                method: 'POST',
+                credentials: 'same-origin',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(body)
+            });
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok) throw new Error(data.error || 'Something went wrong');
+            return data;
+        }
+
+        const SOURCE_LABEL = { guestbook: 'banned from a note', filter: 'banned after a filter hit', manual: 'banned manually', legacy: 'older ban' };
+
+        function renderBans(bans) {
+            const list = document.getElementById('ban-list');
+            document.getElementById('ban-count').textContent = bans.length ? `(${bans.length})` : '';
+            list.innerHTML = '';
+            if (!bans.length) {
+                list.appendChild(el('div', 'wall-empty', 'Nobody is banned.'));
+                return;
+            }
+            for (const ban of bans) {
+                const row = el('div', 'wall-entry');
+                row.appendChild(entryHead(ban.name || 'unknown', ban.avatar, ban.ts));
+                if (ban.sample) row.appendChild(el('div', 'wall-entry-msg', ban.sample));
+                row.appendChild(idLine(ban));
+
+                const removed = (ban.removedNotes || ban.removedSongs)
+                    ? ` · removed ${ban.removedNotes || 0} note(s), ${ban.removedSongs || 0} song(s)` : '';
+                row.appendChild(el('div', 'admin-sub', (SOURCE_LABEL[ban.source] || 'banned') + removed));
+
+                const actions = el('div', 'wall-entry-actions');
+                const btn = el('button', 'wall-action-btn', 'Unban');
+                btn.type = 'button';
+                btn.addEventListener('click', async () => {
+                    if (!confirm(`Unban ${ban.name || ban.ipHash || ban.discordId}?\n\nThey'll be able to post again. Notes removed by the ban don't come back.`)) return;
+                    btn.disabled = true;
+                    try {
+                        await adminPost({ action: 'unban', id: ban.id, ipHash: ban.ipHash, discordId: ban.discordId });
+                        load();
+                    } catch (err) {
+                        alert(err.message);
+                        btn.disabled = false;
+                    }
+                });
+                actions.appendChild(btn);
+                row.appendChild(actions);
+                list.appendChild(row);
+            }
+        }
+
+        function renderBlocked(blocked, bans) {
+            document.getElementById('blocked-count').textContent = blocked.count;
+            const list = document.getElementById('blocked-list');
+            list.innerHTML = '';
+            if (!blocked.recent.length) {
+                list.appendChild(el('div', 'wall-empty', 'Nothing blocked yet.'));
+                return;
+            }
+            const bannedIps = new Set(bans.map(b => b.ipHash).filter(Boolean));
+            const bannedIds = new Set(bans.map(b => b.discordId).filter(Boolean));
+
+            // How many of the recent attempts came from the same IP — repeat offenders stand out.
+            const hits = {};
+            for (const a of blocked.recent) hits[a.ipHash] = (hits[a.ipHash] || 0) + 1;
+
+            for (const attempt of blocked.recent) {
+                const row = el('div', 'wall-entry');
+                row.appendChild(entryHead(attempt.name || 'no name', attempt.avatar, attempt.ts));
+                const repeat = hits[attempt.ipHash] > 1 ? ` · ${hits[attempt.ipHash]} recent tries from this IP` : '';
+                row.appendChild(el('div', 'admin-sub', `blocked in ${attempt.where}${repeat}`));
+                row.appendChild(idLine(attempt));
+
+                const actions = el('div', 'wall-entry-actions');
+                const already = bannedIps.has(attempt.ipHash) || (attempt.discordId && bannedIds.has(attempt.discordId));
+                if (already) {
+                    actions.appendChild(el('span', 'admin-sub', 'already banned'));
+                } else {
+                    const btn = el('button', 'wall-action-btn danger', 'Ban');
+                    btn.type = 'button';
+                    btn.addEventListener('click', async () => {
+                        if (!confirm('Ban whoever sent this?\n\nThis also removes everything else they posted.')) return;
+                        btn.disabled = true;
+                        try {
+                            const data = await adminPost({ action: 'ban', source: 'filter', ipHash: attempt.ipHash, discordId: attempt.discordId || undefined, name: attempt.name || undefined });
+                            alert(`Banned. Removed ${data.removedNotes} note(s) and ${data.removedSongs} song request(s).`);
+                            load();
+                        } catch (err) {
+                            alert(err.message);
+                            btn.disabled = false;
+                        }
+                    });
+                    actions.appendChild(btn);
+                }
+                row.appendChild(actions);
+                list.appendChild(row);
+            }
+        }
+
+        async function load() {
+            const res = await fetch('/api/admin', { credentials: 'same-origin' });
+            if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || 'Could not load');
+            const data = await res.json();
+            renderBans(data.bans);
+            renderBlocked(data.blocked, data.bans);
+        }
+
+        document.getElementById('manual-ban').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const status = document.getElementById('manual-ban-status');
+            const ipHash = document.getElementById('ban-ip').value.trim();
+            const discordId = document.getElementById('ban-discord').value.trim();
+            const name = document.getElementById('ban-name').value.trim();
+            if (!ipHash && !discordId) { status.textContent = 'Give an IP hash or a Discord ID.'; return; }
+            status.textContent = 'Banning…';
+            try {
+                const data = await adminPost({ action: 'ban', ipHash: ipHash || undefined, discordId: discordId || undefined, name: name || undefined });
+                status.textContent = `Banned. Removed ${data.removedNotes} note(s) and ${data.removedSongs} song request(s).`;
+                e.target.reset();
+                load();
+            } catch (err) {
+                status.textContent = err.message;
+            }
+        });
+
+        (async () => {
+            const gate = document.getElementById('admin-gate');
+            try {
+                const me = await fetch('/api/discord/me', { credentials: 'same-origin' }).then(r => r.json());
+                if (!me.loggedIn || !me.isOwner) {
+                    gate.textContent = me.loggedIn ? `This page is owner only (you're logged in as ${me.name}). ` : 'This page is owner only. ';
+                    const link = el('a', 'discord-login-link', me.loggedIn ? 'Switch account' : 'Log in with Discord');
+                    link.href = me.loggedIn ? '/api/discord/logout' : '/api/discord/login?next=admin';
+                    gate.appendChild(link);
+                    return;
+                }
+                await load();
+                gate.style.display = 'none';
+                document.getElementById('admin-panel').style.display = '';
+            } catch (err) {
+                gate.textContent = `Couldn't load the admin panel: ${err.message}`;
+            }
+        })();
+    </script>
+</body>
+</html>

@@ -2,7 +2,7 @@ import crypto from 'crypto';
 import { readSession, OWNER_DISCORD_ID } from './_session.js';
 import { redisConfigured, redisCommand } from './_redis.js';
 import { getClientIp, hashIp } from './_ip.js';
-import { isBanned } from './_bans.js';
+import { isBanned, logBlocked } from './_bans.js';
 import { containsSlur } from './_filter.js';
 
 const LIST_KEY = 'song_requests';
@@ -55,7 +55,10 @@ export default async function handler(req, res) {
     if (!song) return res.status(400).json({ error: 'Missing song' });
     if (song.length > 100) return res.status(400).json({ error: 'Too long' });
     if (await isBanned(req)) return res.status(403).json({ error: 'Blocked' });
-    if (containsSlur(song)) return res.status(400).json({ error: "That's not allowed here." });
+    if (containsSlur(song)) {
+        await logBlocked(req, { where: 'song request', name: session ? session.name : null });
+        return res.status(400).json({ error: "That's not allowed here." });
+    }
 
     const ipHash = hashIp(getClientIp(req));
     if (!isOwner) {
