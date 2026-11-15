@@ -5,7 +5,7 @@ import crypto from 'crypto';
 import { readSession, OWNER_DISCORD_ID } from './_session.js';
 import { redisConfigured, redisCommand, redisPipeline } from './_redis.js';
 import { getClientIp, hashIp } from './_ip.js';
-import { reactionsKey, reactorKey, summarizeReactions } from './_reactions.js';
+import { reactionsKey, reactorKey, summarizeReactions, PINNED_KEY } from './_reactions.js';
 import { isBanned, logBlocked } from './_bans.js';
 import { containsSlur } from './_filter.js';
 
@@ -55,8 +55,14 @@ async function wall(req, res) {
         const indexCount = await redisCommand(['ZCARD', 'guestbook_wall_index']);
         if (!indexCount) await migrateLegacyEntries();
 
-        const ids = await redisCommand(['ZREVRANGE', 'guestbook_wall_index', '0', String(WALL_LIMIT - 1)]);
-        if (!Array.isArray(ids) || !ids.length) {
+        const [recent, pinnedRaw] = await redisPipeline([
+            ['ZREVRANGE', 'guestbook_wall_index', '0', String(WALL_LIMIT - 1)],
+            ['SMEMBERS', PINNED_KEY]
+        ]);
+        // Pinned notes always show, first, even once they'd have scrolled off.
+        const pinned = new Set(Array.isArray(pinnedRaw) ? pinnedRaw : []);
+        const ids = [...pinned, ...(Array.isArray(recent) ? recent : []).filter((id) => !pinned.has(id))];
+        if (!ids.length) {
             return res.status(200).json({ entries: [] });
         }
 
@@ -81,13 +87,16 @@ async function wall(req, res) {
                         editedTs: parsed.editedTs || null,
                         discordId: parsed.discordId || null,
                         avatar: parsed.discordAvatar || null,
+                        pinned: pinned.has(id),
                         reactions: summarizeReactions(reactionHashes[i], viewer)
                     };
                 } catch {
                     return null;
                 }
             })
-            .filter(Boolean);
+            .filter(Boolean)
+            // Pinned first (newest pinned on top); the rest are already newest-first.
+            .sort((a, b) => (b.pinned - a.pinned) || (a.pinned ? (b.ts || 0) - (a.ts || 0) : 0));
 
         return res.status(200).json({ entries });
     } catch {
@@ -112,8 +121,17 @@ async function trimWall() {
     const popped = await redisCommand(['ZPOPMIN', 'guestbook_wall_index', String(count - WALL_MAX_ENTRIES)]);
     if (!Array.isArray(popped) || !popped.length) return;
 
+    // Pinned notes are never trimmed — put any that got popped straight back.
+    const pinnedRaw = await redisCommand(['SMEMBERS', PINNED_KEY]);
+    const pinned = new Set(Array.isArray(pinnedRaw) ? pinnedRaw : []);
     const ids = [];
-    for (let i = 0; i < popped.length; i += 2) ids.push(popped[i]);
+    for (let i = 0; i < popped.length; i += 2) {
+        if (pinned.has(popped[i])) {
+            await redisCommand(['ZADD', 'guestbook_wall_index', String(popped[i + 1]), popped[i]]);
+        } else {
+            ids.push(popped[i]);
+        }
+    }
     if (ids.length) await redisCommand(['HDEL', 'guestbook_entries', ...ids]);
 }
 

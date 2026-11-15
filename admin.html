@@ -25,6 +25,37 @@
                 <div class="divider"></div>
 
                 <section class="profile-section">
+                    <div class="eyebrow">Lego fund bar</div>
+                    <form id="fund-form" class="guestbook-form">
+                        <div class="admin-row">
+                            <input type="number" id="fund-saved" class="guestbook-input" placeholder="Saved so far" min="0" step="0.01" inputmode="decimal" required>
+                            <input type="number" id="fund-goal" class="guestbook-input" placeholder="Goal" min="0" step="0.01" inputmode="decimal" required>
+                            <input type="text" id="fund-currency" class="guestbook-input" placeholder="$" maxlength="4" style="max-width: 64px;">
+                        </div>
+                        <button type="submit" class="ctrl-btn guestbook-submit">Save</button>
+                        <div class="guestbook-status" id="fund-status">Shows under the Lego pill on your site. Set the goal to 0 to hide it.</div>
+                    </form>
+                </section>
+
+                <div class="divider"></div>
+
+                <section class="profile-section">
+                    <div class="eyebrow">Poll</div>
+                    <div id="poll-current"></div>
+                    <form id="poll-form" class="guestbook-form">
+                        <input type="text" id="poll-q" class="guestbook-input" placeholder="Question" maxlength="120" required>
+                        <input type="text" class="guestbook-input poll-opt" placeholder="Option 1" maxlength="60" required>
+                        <input type="text" class="guestbook-input poll-opt" placeholder="Option 2" maxlength="60" required>
+                        <input type="text" class="guestbook-input poll-opt" placeholder="Option 3 (optional)" maxlength="60">
+                        <input type="text" class="guestbook-input poll-opt" placeholder="Option 4 (optional)" maxlength="60">
+                        <button type="submit" class="ctrl-btn guestbook-submit">Start poll</button>
+                        <div class="guestbook-status" id="poll-status"></div>
+                    </form>
+                </section>
+
+                <div class="divider"></div>
+
+                <section class="profile-section">
                     <div class="eyebrow">Filter</div>
                     <div class="admin-stat"><span id="blocked-count">0</span> message(s) blocked by the slur filter</div>
                     <div class="admin-sub">Recent attempts (the text itself is never stored):</div>
@@ -194,6 +225,98 @@
             }
         }
 
+        async function extrasPost(body) {
+            const res = await fetch('/api/extras', {
+                method: 'POST',
+                credentials: 'same-origin',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(body)
+            });
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok) throw new Error(data.error || 'Something went wrong');
+            return data;
+        }
+
+        function renderPollAdmin(poll) {
+            const box = document.getElementById('poll-current');
+            box.innerHTML = '';
+            if (!poll) return;
+
+            const row = el('div', 'wall-entry');
+            row.style.marginBottom = '14px';
+            const head = el('div', 'wall-entry-head');
+            head.appendChild(el('span', 'wall-entry-name', poll.question));
+            head.appendChild(el('span', 'wall-entry-time', poll.open ? 'live' : 'closed'));
+            row.appendChild(head);
+            poll.options.forEach((label, i) => {
+                const pct = poll.total ? Math.round((poll.counts[i] / poll.total) * 100) : 0;
+                row.appendChild(el('div', 'wall-entry-msg', `${label} — ${poll.counts[i]} (${pct}%)`));
+            });
+            row.appendChild(el('div', 'admin-sub', `${poll.total} vote(s)`));
+
+            const actions = el('div', 'wall-entry-actions');
+            const act = (label, action, question, cls) => {
+                const btn = el('button', 'wall-action-btn' + (cls ? ' ' + cls : ''), label);
+                btn.type = 'button';
+                btn.addEventListener('click', async () => {
+                    if (!confirm(question)) return;
+                    try { renderPollAdmin((await extrasPost({ action })).poll); } catch (err) { alert(err.message); }
+                });
+                actions.appendChild(btn);
+            };
+            if (poll.open) act('Close voting', 'poll-close', 'Stop voting? The results stay on your site.');
+            act('Remove', 'poll-remove', 'Take the poll off your site and delete its votes?', 'danger');
+            row.appendChild(actions);
+            box.appendChild(row);
+        }
+
+        async function loadExtras() {
+            const data = await fetch('/api/extras', { credentials: 'same-origin' }).then(r => r.json());
+            if (data.fund) {
+                document.getElementById('fund-saved').value = data.fund.saved;
+                document.getElementById('fund-goal').value = data.fund.goal;
+                document.getElementById('fund-currency').value = data.fund.currency;
+            }
+            renderPollAdmin(data.poll);
+        }
+
+        document.getElementById('fund-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const status = document.getElementById('fund-status');
+            status.textContent = 'Saving…';
+            try {
+                const data = await extrasPost({
+                    action: 'fund',
+                    saved: document.getElementById('fund-saved').value,
+                    goal: document.getElementById('fund-goal').value,
+                    currency: document.getElementById('fund-currency').value
+                });
+                status.textContent = data.fund ? 'Saved — it updates on your site within a couple of seconds.' : 'Saved — the bar is hidden (goal is 0).';
+            } catch (err) {
+                status.textContent = err.message;
+            }
+        });
+
+        document.getElementById('poll-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const status = document.getElementById('poll-status');
+            const hasPoll = document.getElementById('poll-current').children.length > 0;
+            if (hasPoll && !confirm('Start a new poll? This replaces the current one and deletes its votes.')) return;
+            status.textContent = 'Starting…';
+            try {
+                const data = await extrasPost({
+                    action: 'poll',
+                    question: document.getElementById('poll-q').value,
+                    options: Array.from(document.querySelectorAll('.poll-opt'), i => i.value)
+                });
+                renderPollAdmin(data.poll);
+                e.target.reset();
+                status.textContent = 'Poll is live on your site.';
+            } catch (err) {
+                status.textContent = err.message;
+            }
+        });
+
         async function load() {
             const res = await fetch('/api/admin', { credentials: 'same-origin' });
             if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || 'Could not load');
@@ -232,6 +355,7 @@
                     return;
                 }
                 await load();
+                await loadExtras().catch(() => {});
                 gate.style.display = 'none';
                 document.getElementById('admin-panel').style.display = '';
             } catch (err) {

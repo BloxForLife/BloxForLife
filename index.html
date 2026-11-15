@@ -42,6 +42,10 @@
                 <div class="meta-line">Cairo · <span id="local-time">--:--:--</span> · <span id="weather-info"><i class="fa-solid fa-cloud"></i> --°C</span></div>
 
                 <div class="donate-pill">🏎️ Saving up for a Technic Red Bull F1 Lego set — donations appreciated</div>
+                <div class="fund" id="fund" style="display: none;">
+                    <div class="fund-track"><div class="fund-fill" id="fund-fill"></div></div>
+                    <div class="fund-label" id="fund-label"></div>
+                </div>
             </header>
 
             <div class="divider"></div>
@@ -140,6 +144,17 @@
             </section>
 
             <div class="divider"></div>
+
+            <div id="poll-block" style="display: none;">
+                <section class="profile-section">
+                    <div class="eyebrow">Poll</div>
+                    <div class="poll-question" id="poll-question"></div>
+                    <div class="poll-options" id="poll-options"></div>
+                    <div class="poll-foot" id="poll-foot"></div>
+                </section>
+
+                <div class="divider"></div>
+            </div>
 
             <section class="profile-section">
                 <div class="eyebrow">Connect</div>
@@ -756,6 +771,22 @@
             }
         }
 
+        async function pinWallEntry(id, pinned) {
+            try {
+                const res = await fetch(`/api/guestbook/${encodeURIComponent(id)}`, {
+                    method: 'POST',
+                    credentials: 'same-origin',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ pin: pinned })
+                });
+                const data = await res.json().catch(() => ({}));
+                if (!res.ok) { alert(data.error || 'Could not pin that note.'); return; }
+                loadGuestbookWall();
+            } catch {
+                alert('Could not pin that note.');
+            }
+        }
+
         async function editWallEntry(id, editToken, entry, msgEl, timeEl) {
             const next = prompt('Edit your message:', entry.message);
             if (next === null) return;
@@ -851,6 +882,13 @@
             time.textContent = entry.editedTs ? `${timeAgo(entry.ts)} (edited)` : timeAgo(entry.ts);
 
             head.appendChild(name);
+            if (entry.pinned) {
+                row.classList.add('pinned');
+                const pin = document.createElement('span');
+                pin.className = 'wall-entry-pin';
+                pin.textContent = '📌 pinned';
+                head.appendChild(pin);
+            }
             head.appendChild(time);
 
             const msg = document.createElement('div');
@@ -871,6 +909,15 @@
             if (entry.id && canDelete) {
                 const actions = document.createElement('div');
                 actions.className = 'wall-entry-actions';
+
+                if (discordMe.loggedIn && discordMe.isOwner) {
+                    const pinBtn = document.createElement('button');
+                    pinBtn.type = 'button';
+                    pinBtn.className = 'wall-action-btn';
+                    pinBtn.textContent = entry.pinned ? 'Unpin' : 'Pin';
+                    pinBtn.addEventListener('click', () => pinWallEntry(entry.id, !entry.pinned));
+                    actions.appendChild(pinBtn);
+                }
 
                 // Only the note's own author can edit it — admin can moderate (delete)
                 // others' notes but shouldn't be able to put words in their mouth.
@@ -920,6 +967,93 @@
                 })
                 .catch(() => {});
         }
+
+        // --- LEGO FUND BAR + POLL (both set from the admin page) ---
+        function formatMoney(n, currency) {
+            const text = Number(n).toLocaleString('en-US', { minimumFractionDigits: Number.isInteger(Number(n)) ? 0 : 2, maximumFractionDigits: 2 });
+            // "$" style symbols go in front, codes like "EGP" go after.
+            return /^[A-Za-z]/.test(currency) ? `${text} ${currency}` : `${currency}${text}`;
+        }
+
+        function renderFund(fund) {
+            const box = document.getElementById('fund');
+            if (!fund) { box.style.display = 'none'; return; }
+            const pct = Math.max(0, Math.min(100, Math.round((fund.saved / fund.goal) * 100)));
+            document.getElementById('fund-fill').style.width = `${pct}%`;
+            document.getElementById('fund-label').textContent = pct >= 100
+                ? `${formatMoney(fund.saved, fund.currency)} — goal reached!! 🏁`
+                : `${formatMoney(fund.saved, fund.currency)} of ${formatMoney(fund.goal, fund.currency)} · ${pct}%`;
+            box.style.display = '';
+        }
+
+        function renderPoll(poll) {
+            const block = document.getElementById('poll-block');
+            if (!poll) { block.style.display = 'none'; return; }
+
+            document.getElementById('poll-question').textContent = poll.question;
+            const list = document.getElementById('poll-options');
+            list.innerHTML = '';
+            // Results stay hidden until you've voted, so nobody just follows the crowd.
+            const showResults = poll.mine !== null || !poll.open;
+
+            poll.options.forEach((label, i) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'poll-option';
+                if (poll.mine === i) btn.classList.add('mine');
+                btn.disabled = !poll.open;
+
+                const pct = poll.total ? Math.round((poll.counts[i] / poll.total) * 100) : 0;
+                const fill = document.createElement('span');
+                fill.className = 'poll-option-fill';
+                fill.style.width = showResults ? `${pct}%` : '0%';
+                const text = document.createElement('span');
+                text.className = 'poll-option-label';
+                text.textContent = label;
+                btn.appendChild(fill);
+                btn.appendChild(text);
+                if (showResults) {
+                    const num = document.createElement('span');
+                    num.className = 'poll-option-pct';
+                    num.textContent = `${pct}%`;
+                    btn.appendChild(num);
+                }
+
+                btn.addEventListener('click', async () => {
+                    if (poll.mine === i) return;
+                    list.querySelectorAll('.poll-option').forEach(b => { b.disabled = true; });
+                    try {
+                        const res = await fetch('/api/extras', {
+                            method: 'POST',
+                            credentials: 'same-origin',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ action: 'vote', option: i })
+                        });
+                        const data = await res.json().catch(() => ({}));
+                        if (res.ok) { renderPoll(data.poll); return; }
+                        document.getElementById('poll-foot').textContent = data.error === 'Blocked' ? "You can't vote." : (data.error || 'Could not vote.');
+                    } catch {
+                        document.getElementById('poll-foot').textContent = 'Could not vote.';
+                    }
+                    list.querySelectorAll('.poll-option').forEach(b => { b.disabled = false; });
+                });
+                list.appendChild(btn);
+            });
+
+            const votes = `${poll.total} vote${poll.total === 1 ? '' : 's'}`;
+            document.getElementById('poll-foot').textContent = !poll.open
+                ? `${votes} · voting closed`
+                : poll.mine !== null ? `${votes} · tap another option to change yours` : 'Tap to vote';
+            block.style.display = '';
+        }
+
+        function loadExtras() {
+            fetch('/api/extras', { credentials: 'same-origin' })
+                .then(res => res.json())
+                .then(data => { renderFund(data.fund); renderPoll(data.poll); })
+                .catch(() => {});
+        }
+        loadExtras();
 
         // --- SONG REQUESTS ---
         function renderSongRequest(item) {
@@ -1025,6 +1159,7 @@
         // the (heavier) wall/queue when something actually changed.
         let guestbookVersion = null;
         let songsVersion = null;
+        let extrasVersion = null;
         function pollGuestbookVersion() {
             fetch('/api/live')
                 .then(res => res.json())
@@ -1032,7 +1167,12 @@
                     if (guestbookVersion === null) {
                         guestbookVersion = data.version;
                         songsVersion = data.songs;
+                        extrasVersion = data.extras;
                         return;
+                    }
+                    if (data.extras !== extrasVersion) {
+                        extrasVersion = data.extras;
+                        loadExtras();
                     }
                     if (data.version !== guestbookVersion) {
                         guestbookVersion = data.version;

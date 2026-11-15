@@ -4,10 +4,11 @@
 //   DELETE { ban: true }            -> owner only: delete, ban the author, and
 //                                      remove everything else they've posted
 //   POST   { emoji }                -> toggle a reaction
+//   POST   { pin: true|false }      -> owner only: pin / unpin on the wall
 import crypto from 'crypto';
 import { readSession, safeEqual, OWNER_DISCORD_ID } from '../_session.js';
 import { redisConfigured, redisCommand } from '../_redis.js';
-import { REACTION_EMOJIS, reactionsKey, reactorKey, summarizeReactions } from '../_reactions.js';
+import { REACTION_EMOJIS, reactionsKey, reactorKey, summarizeReactions, PINNED_KEY, MAX_PINS } from '../_reactions.js';
 import { isBanned, banAuthor, logBlocked } from '../_bans.js';
 import { containsSlur } from '../_filter.js';
 
@@ -48,6 +49,20 @@ async function react(req, res, id) {
     return res.status(200).json({ ok: true, reactions: summarizeReactions(all, me) });
 }
 
+async function pin(res, id, wantPinned) {
+    if (wantPinned) {
+        const already = await redisCommand(['SISMEMBER', PINNED_KEY, id]);
+        if (!already && (await redisCommand(['SCARD', PINNED_KEY])) >= MAX_PINS) {
+            return res.status(400).json({ error: `Only ${MAX_PINS} notes can be pinned — unpin one first` });
+        }
+        await redisCommand(['SADD', PINNED_KEY, id]);
+    } else {
+        await redisCommand(['SREM', PINNED_KEY, id]);
+    }
+    await redisCommand(['INCR', 'guestbook_version']);
+    return res.status(200).json({ ok: true, pinned: !!wantPinned });
+}
+
 export default async function handler(req, res) {
     if (!['DELETE', 'PATCH', 'POST'].includes(req.method)) {
         return res.status(405).json({ error: 'Method not allowed' });
@@ -80,7 +95,13 @@ export default async function handler(req, res) {
         return res.status(403).json({ error: 'Blocked' });
     }
 
-    if (req.method === 'POST') return react(req, res, id);
+    if (req.method === 'POST') {
+        if (typeof req.body?.pin === 'boolean') {
+            if (!admin) return res.status(403).json({ error: 'Owner only' });
+            return pin(res, id, req.body.pin);
+        }
+        return react(req, res, id);
+    }
 
     const isOwnNote = !!(session && entry.discordId && session.id === entry.discordId) || ownsViaToken(entry, editToken);
 
@@ -92,6 +113,7 @@ export default async function handler(req, res) {
         await redisCommand(['HDEL', 'guestbook_entries', id]);
         await redisCommand(['ZREM', 'guestbook_wall_index', id]);
         await redisCommand(['DEL', reactionsKey(id)]);
+        await redisCommand(['SREM', PINNED_KEY, id]);
         await redisCommand(['INCR', 'guestbook_version']);
 
         if (ban) {

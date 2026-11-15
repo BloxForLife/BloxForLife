@@ -4,6 +4,10 @@ import { getClientIp, hashIp } from './_ip.js';
 
 export const REACTION_EMOJIS = ['❤️', '🔥', '💀'];
 
+// Set of note ids the owner pinned to the top of the wall.
+export const PINNED_KEY = 'guestbook_pinned';
+export const MAX_PINS = 3;
+
 export function reactionsKey(noteId) {
     return `guestbook_reactors:${noteId}`;
 }

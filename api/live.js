@@ -1,5 +1,5 @@
 // The two cheap endpoints the page polls:
-//   GET  /api/live        -> version counters (guestbook, song requests), so the
+//   GET  /api/live        -> version counters (guestbook, song requests, extras), so the
 //                            client only re-fetches a list when it actually changed
 //   POST /api/live {id}   -> presence heartbeat; returns how many viewers are here now
 import { redisConfigured, redisCommand, redisPipeline } from './_redis.js';
@@ -8,16 +8,17 @@ const ONLINE_WINDOW_MS = 90 * 1000; // a viewer counts as "here" if they pinged 
 
 async function versions(req, res) {
     if (!redisConfigured()) {
-        return res.status(200).json({ version: 0, songs: 0 });
+        return res.status(200).json({ version: 0, songs: 0, extras: 0 });
     }
     try {
-        const [guestbook, songs] = await redisCommand(['MGET', 'guestbook_version', 'song_requests_version']);
+        const [guestbook, songs, extras] = await redisCommand(['MGET', 'guestbook_version', 'song_requests_version', 'extras_version']);
         return res.status(200).json({
             version: guestbook ? parseInt(guestbook, 10) : 0,
-            songs: songs ? parseInt(songs, 10) : 0
+            songs: songs ? parseInt(songs, 10) : 0,
+            extras: extras ? parseInt(extras, 10) : 0
         });
     } catch {
-        return res.status(200).json({ version: 0, songs: 0 });
+        return res.status(200).json({ version: 0, songs: 0, extras: 0 });
     }
 }
 

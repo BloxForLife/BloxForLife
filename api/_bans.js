@@ -63,6 +63,7 @@ export async function banAuthor({ ipHash, discordId }, meta = {}) {
             ['HDEL', 'guestbook_entries', ...noteIds],
             ['ZREM', 'guestbook_wall_index', ...noteIds],
             ...noteIds.map((id) => ['DEL', `guestbook_reactors:${id}`]),
+            ['SREM', 'guestbook_pinned', ...noteIds],
             ['INCR', 'guestbook_version']
         ]);
     }
