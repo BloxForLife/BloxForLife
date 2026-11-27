@@ -8,14 +8,14 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <script defer src="https://cloud.umami.is/script.js" data-website-id="fe493e6e-5a2f-4289-89e6-1ae062708f9a"></script>
 </head>
 <body>
     <div id="console-loader">
         <div class="enter-box">
-            <span class="enter-title">Enter</span>
-            <span class="enter-subtitle">Music will play</span>
+            <span class="enter-title">tap anywhere</span>
+            <span class="enter-subtitle">heads up, music plays 🎧</span>
         </div>
     </div>
 
@@ -29,7 +29,7 @@
                 <h1>BloxForLife</h1>
                 <div class="badge-row" id="discord-badges" style="display: none;"></div>
                 <div class="badge-tip" id="badge-tip" style="display: none;"></div>
-                <p class="tagline">Discord Bot Developer<span id="discord-pronouns"></span></p>
+                <p class="tagline">i make discord bots<span id="discord-pronouns"></span></p>
 
                 <div class="status-row">
                     <span class="live-dot" id="discord-status"></span>
@@ -41,7 +41,7 @@
 
                 <div class="meta-line">Cairo · <span id="local-time">--:--:--</span> · <span id="weather-info"><i class="fa-solid fa-cloud"></i> --°C</span></div>
 
-                <div class="donate-pill">🏎️ Saving up for a Technic Red Bull F1 Lego set — donations appreciated</div>
+                <div class="donate-pill">🏎️ saving up for the Red Bull F1 lego set (help a guy out)</div>
                 <div class="fund" id="fund" style="display: none;">
                     <div class="fund-track"><div class="fund-fill" id="fund-fill"></div></div>
                     <div class="fund-label" id="fund-label"></div>
@@ -51,10 +51,10 @@
             <div class="divider"></div>
 
             <section class="profile-section">
-                <div class="eyebrow">About</div>
-                <p class="section-copy">Hey! I'm BloxForLife. I'm a Discord bot developer and Python bot developer. Currently working some gigs to save up for the Technic Red Bull F1 Lego set, any donations are appreciated!!!</p>
+                <div class="eyebrow">about me</div>
+                <p class="section-copy">hey, i'm blox! i make discord bots in python. right now i'm doing small gigs to save up for the Technic Red Bull F1 lego set, so if you wanna chip in, i'd really appreciate it!!</p>
                 <div class="discord-bio" id="discord-bio" style="display: none;">
-                    <div class="discord-bio-label"><i class="fa-brands fa-discord"></i> Discord bio</div>
+                    <div class="discord-bio-label"><i class="fa-brands fa-discord"></i> my discord bio</div>
                     <div class="discord-bio-text" id="discord-bio-text"></div>
                 </div>
             </section>
@@ -62,7 +62,7 @@
             <div class="divider"></div>
 
             <section class="profile-section">
-                <div class="eyebrow">Stack</div>
+                <div class="eyebrow">what i use</div>
                 <div class="stack-line">
                     <span><i class="fa-brands fa-python"></i> Python</span>
                     <span class="dot-sep">·</span>
@@ -73,7 +73,7 @@
             <div class="divider"></div>
 
             <section class="profile-section">
-                <div class="eyebrow">Projects</div>
+                <div class="eyebrow">stuff i made</div>
                 <a href="fbi.html" class="project-row">
                     <div class="project-icon fbi-icon">
                         <img src="FBI.png" alt="FBI Logo" style="width: 28px; height: 28px; object-fit: contain;">
@@ -89,7 +89,7 @@
             <div class="divider"></div>
 
             <section class="profile-section">
-                <div class="eyebrow">Listening</div>
+                <div class="eyebrow">on repeat</div>
 
                 <div class="spotify-widget" id="spotify-widget" style="display: none;">
                     <img id="spot-art" src="" alt="Album Art" class="spot-art">
@@ -112,7 +112,7 @@
                 <div class="ytmusic-widget" id="ytmusic-widget">
                     <div class="ytmusic-header">
                         <i class="fa-brands fa-youtube"></i>
-                        <span id="yt-status-text">Connecting to Last.fm...</span>
+                        <span id="yt-status-text">checking what i'm playing...</span>
                     </div>
 
                     <div class="now-playing-track" id="now-playing-track" style="display: none;">
@@ -134,10 +134,10 @@
             <div class="divider"></div>
 
             <section class="profile-section">
-                <div class="eyebrow">Song requests</div>
+                <div class="eyebrow">put me on a song</div>
                 <form id="song-form" class="song-form">
-                    <input type="text" id="song-input" class="guestbook-input" placeholder="Song — artist" maxlength="100" required>
-                    <button type="submit" class="ctrl-btn">Request</button>
+                    <input type="text" id="song-input" class="guestbook-input" placeholder="song - artist" maxlength="100" required>
+                    <button type="submit" class="ctrl-btn">send it</button>
                 </form>
                 <div class="guestbook-status" id="song-status"></div>
                 <div class="song-queue" id="song-queue"></div>
@@ -147,7 +147,7 @@
 
             <div id="poll-block" style="display: none;">
                 <section class="profile-section">
-                    <div class="eyebrow">Poll</div>
+                    <div class="eyebrow">quick poll</div>
                     <div class="poll-question" id="poll-question"></div>
                     <div class="poll-options" id="poll-options"></div>
                     <div class="poll-foot" id="poll-foot"></div>
@@ -157,7 +157,7 @@
             </div>
 
             <section class="profile-section">
-                <div class="eyebrow">Connect</div>
+                <div class="eyebrow">find me</div>
                 <div class="links">
                     <a href="https://paypal.me/MichealJames196" target="_blank" class="btn"><i class="fa-brands fa-paypal"></i> Donate via PayPal</a>
                     <a href="https://discord.com/users/1075335630353080340" target="_blank" class="btn"><i class="fa-brands fa-discord"></i> Discord</a>
@@ -173,12 +173,12 @@
             <div class="divider"></div>
 
             <section class="profile-section">
-                <div class="eyebrow">Guestbook</div>
+                <div class="eyebrow">sign my guestbook</div>
                 <form id="guestbook-form" class="guestbook-form">
-                    <input type="text" id="guestbook-name" class="guestbook-input" placeholder="Your name" maxlength="40" required>
-                    <textarea id="guestbook-message" class="guestbook-input guestbook-textarea" placeholder="Say something..." maxlength="300" required></textarea>
-                    <button type="submit" class="ctrl-btn guestbook-submit">Send</button>
-                    <div class="guestbook-disclosure">Signing the guestbook logs your name, message, and a hashed version of your IP — used only for spam prevention. Your name and message are shown publicly below. Logging in with Discord (optional) attaches your avatar and lets you edit/delete your note from any device. <a href="ip-security.html" class="disclosure-link">How's my IP secured?</a></div>
+                    <input type="text" id="guestbook-name" class="guestbook-input" placeholder="your name" maxlength="40" required>
+                    <textarea id="guestbook-message" class="guestbook-input guestbook-textarea" placeholder="say hi..." maxlength="300" required></textarea>
+                    <button type="submit" class="ctrl-btn guestbook-submit">sign it</button>
+                    <div class="guestbook-disclosure">heads up: your name and message show up below for everyone. i also keep a scrambled (hashed) version of your IP, only to stop spam. logging in with discord is optional, it adds your pfp and lets you edit or delete your note from any device. <a href="ip-security.html" class="disclosure-link">is my IP safe?</a></div>
                     <div class="guestbook-status" id="guestbook-status"></div>
                 </form>
 
@@ -188,7 +188,8 @@
 
             <footer class="profile-footer">
                 <span class="last-update" id="last-update" style="display: none;"></span>
-                <span class="visitor-count"><span id="online-count"></span><span id="visitor-count">— visitors</span></span>
+                <span class="visitor-count"><span id="online-count"></span><span id="visitor-count"></span></span>
+                <span class="signoff">made by blox in cairo ✌️</span>
             </footer>
 
         </div>
@@ -289,7 +290,7 @@
                         const lastUpdateEl = document.getElementById('last-update');
                         if (kv.last_update) {
                             const when = kv.last_update_at ? timeAgo(new Date(kv.last_update_at).getTime()) : '';
-                            lastUpdateEl.textContent = `Last update: ${kv.last_update}${when ? ` · ${when}` : ''}`;
+                            lastUpdateEl.textContent = `last update: ${kv.last_update}${when ? ` · ${when}` : ''}`;
                             lastUpdateEl.style.display = '';
                         } else {
                             lastUpdateEl.style.display = 'none';
@@ -573,7 +574,7 @@
                 const lyricsContainer = document.getElementById('lyrics-container');
 
                 if (!isPlaying) {
-                    statusText.innerHTML = `Not currently listening to YT Music`;
+                    statusText.innerHTML = `not listening to anything rn`;
                     trackDisplay.style.display = "none";
                     playerContainer.style.display = "none";
                     lyricsContainer.style.display = "none";
@@ -589,7 +590,7 @@
                 if (newTrackStr !== lastFmTrackStr) {
                     lastFmTrackStr = newTrackStr;
 
-                    statusText.innerHTML = `Now playing`;
+                    statusText.innerHTML = `playing rn`;
                     document.getElementById('track-name-display').textContent = trackName;
                     document.getElementById('track-artist-display').textContent = artistName;
                     trackDisplay.style.display = "block";
@@ -707,7 +708,7 @@
                 const login = document.createElement('a');
                 login.href = '/api/discord/login';
                 login.className = 'discord-login-link';
-                login.innerHTML = '<i class="fa-brands fa-discord"></i> Log in with Discord';
+                login.innerHTML = '<i class="fa-brands fa-discord"></i> log in with discord';
                 area.appendChild(login);
             }
         }
@@ -960,7 +961,7 @@
                     const wall = document.getElementById('guestbook-wall');
                     wall.innerHTML = '';
                     if (!data.entries || !data.entries.length) {
-                        wall.innerHTML = '<div class="wall-empty">Guestbook is empty — be the first!</div>';
+                        wall.innerHTML = '<div class="wall-empty">nobody signed yet, be the first!</div>';
                         return;
                     }
                     data.entries.forEach(entry => wall.appendChild(renderWallEntry(entry)));
@@ -981,8 +982,8 @@
             const pct = Math.max(0, Math.min(100, Math.round((fund.saved / fund.goal) * 100)));
             document.getElementById('fund-fill').style.width = `${pct}%`;
             document.getElementById('fund-label').textContent = pct >= 100
-                ? `${formatMoney(fund.saved, fund.currency)} — goal reached!! 🏁`
-                : `${formatMoney(fund.saved, fund.currency)} of ${formatMoney(fund.goal, fund.currency)} · ${pct}%`;
+                ? `${formatMoney(fund.saved, fund.currency)} saved, WE DID IT!! 🏁`
+                : `${formatMoney(fund.saved, fund.currency)} of ${formatMoney(fund.goal, fund.currency)} so far (${pct}%)`;
             box.style.display = '';
         }
 
@@ -1031,9 +1032,9 @@
                         });
                         const data = await res.json().catch(() => ({}));
                         if (res.ok) { renderPoll(data.poll); return; }
-                        document.getElementById('poll-foot').textContent = data.error === 'Blocked' ? "You can't vote." : (data.error || 'Could not vote.');
+                        document.getElementById('poll-foot').textContent = data.error === 'Blocked' ? "You can't vote." : (data.error || 'couldn\'t vote, try again?');
                     } catch {
-                        document.getElementById('poll-foot').textContent = 'Could not vote.';
+                        document.getElementById('poll-foot').textContent = 'couldn\'t vote, try again?';
                     }
                     list.querySelectorAll('.poll-option').forEach(b => { b.disabled = false; });
                 });
@@ -1042,8 +1043,8 @@
 
             const votes = `${poll.total} vote${poll.total === 1 ? '' : 's'}`;
             document.getElementById('poll-foot').textContent = !poll.open
-                ? `${votes} · voting closed`
-                : poll.mine !== null ? `${votes} · tap another option to change yours` : 'Tap to vote';
+                ? `${votes} · voting's closed`
+                : poll.mine !== null ? `${votes} · changed your mind? tap another one` : 'tap to vote';
             block.style.display = '';
         }
 
@@ -1110,7 +1111,7 @@
                     const queue = document.getElementById('song-queue');
                     queue.innerHTML = '';
                     if (!data.requests || !data.requests.length) {
-                        queue.innerHTML = '<div class="wall-empty">No requests yet — what should I listen to?</div>';
+                        queue.innerHTML = '<div class="wall-empty">no requests yet. what should i listen to?</div>';
                         return;
                     }
                     data.requests.forEach(item => queue.appendChild(renderSongRequest(item)));
@@ -1127,7 +1128,7 @@
             if (!song) return;
 
             btn.disabled = true;
-            statusEl.textContent = 'Sending...';
+            statusEl.textContent = 'sending...';
             try {
                 const res = await fetch('/api/song-requests', {
                     method: 'POST',
@@ -1137,7 +1138,7 @@
                 });
                 const data = await res.json().catch(() => ({}));
                 if (res.ok) {
-                    statusEl.textContent = 'Added to the queue!';
+                    statusEl.textContent = "added! i'll check it out";
                     input.value = '';
                     const queue = document.getElementById('song-queue');
                     const empty = queue.querySelector('.wall-empty');
@@ -1147,7 +1148,7 @@
                     statusEl.textContent = data.error || 'Something went wrong, try again.';
                 }
             } catch {
-                statusEl.textContent = 'Something went wrong, try again.';
+                statusEl.textContent = 'something broke, try again?';
             } finally {
                 btn.disabled = false;
             }
@@ -1223,7 +1224,7 @@
         })();
 
         if (new URLSearchParams(window.location.search).has('discord_error')) {
-            document.getElementById('guestbook-status').textContent = 'Discord login failed, try again.';
+            document.getElementById('guestbook-status').textContent = 'discord login failed, try again?';
             window.history.replaceState({}, '', window.location.pathname);
         }
 
@@ -1249,7 +1250,7 @@
             if (!(discordMe.loggedIn && discordMe.isOwner)) {
                 const remaining = guestbookCooldownRemaining();
                 if (remaining > 0) {
-                    statusEl.textContent = `You can sign the guestbook again in ${formatCooldown(remaining)}`;
+                    statusEl.textContent = `you can sign again in ${formatCooldown(remaining)}`;
                     return;
                 }
             }
@@ -1259,7 +1260,7 @@
             if (!name || !message) return;
 
             submitBtn.disabled = true;
-            statusEl.textContent = "Sending...";
+            statusEl.textContent = "sending...";
 
             try {
                 const res = await fetch('/api/guestbook', {
@@ -1271,7 +1272,7 @@
 
                 if (res.ok) {
                     const data = await res.json().catch(() => ({}));
-                    statusEl.textContent = "Sent — thanks!";
+                    statusEl.textContent = "signed, thanks for stopping by!";
                     localStorage.setItem('guestbook_last_submit', Date.now().toString());
 
                     if (data.id && data.editToken) saveMyEntry(data.id, data.editToken);
@@ -1295,7 +1296,7 @@
                     statusEl.textContent = data.error || "Something went wrong, try again.";
                 }
             } catch (err) {
-                statusEl.textContent = "Something went wrong, try again.";
+                statusEl.textContent = "something broke, try again?";
                 console.error('Guestbook error:', err);
             } finally {
                 submitBtn.disabled = false;
