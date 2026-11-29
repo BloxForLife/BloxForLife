@@ -25,6 +25,15 @@
                 <div class="divider"></div>
 
                 <section class="profile-section">
+                    <div class="eyebrow">IP hash salt (temporary)</div>
+                    <button type="button" class="ctrl-btn guestbook-submit" id="reveal-salt">show salt</button>
+                    <div class="admin-ids" id="salt-value" style="font-size: 13px; margin-top: 10px;"></div>
+                    <div class="admin-sub">Copy it somewhere safe. Never paste it anywhere public.</div>
+                </section>
+
+                <div class="divider"></div>
+
+                <section class="profile-section">
                     <div class="eyebrow">Lego fund bar</div>
                     <form id="fund-form" class="guestbook-form">
                         <div class="admin-row">
@@ -314,6 +323,16 @@
                 status.textContent = 'Poll is live on your site.';
             } catch (err) {
                 status.textContent = err.message;
+            }
+        });
+
+        document.getElementById('reveal-salt').addEventListener('click', async () => {
+            const out = document.getElementById('salt-value');
+            try {
+                const data = await adminPost({ action: 'reveal-salt' });
+                out.textContent = data.salt || 'IP_HASH_SALT is not set, so the site is using the default from the code.';
+            } catch (err) {
+                out.textContent = err.message;
             }
         });
 

@@ -38,6 +38,14 @@ export default async function handler(req, res) {
     }
 
     const body = req.body || {};
+
+    // TEMPORARY: lets the owner read the Sensitive IP_HASH_SALT env var once
+    // (Vercel never shows it again). Remove after it's been copied.
+    if (body.action === 'reveal-salt') {
+        const salt = process.env.IP_HASH_SALT;
+        return res.status(200).json({ salt: salt || null });
+    }
+
     const { ipHash, discordId, badIp, badId } = cleanIds(body);
     if (badIp) return res.status(400).json({ error: 'IP hashes are 16 characters, 0-9 and a-f' });
     if (badId) return res.status(400).json({ error: "That doesn't look like a Discord ID" });
