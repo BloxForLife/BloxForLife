@@ -123,14 +123,10 @@ h1 {
 .profile-section { padding: 26px 0; }
 
 .eyebrow {
-    font-family: 'Caveat', cursive;
-    font-size: 24px;
-    font-weight: 700;
-    line-height: 1;
+    font-size: 14px;
+    font-weight: 600;
     color: var(--accent);
     margin-bottom: 14px;
-    display: inline-block;
-    transform: rotate(-1.5deg);
 }
 
 .section-copy { font-size: 15px; line-height: 1.7; color: var(--text); }
@@ -473,6 +469,5 @@ input[type=range]::-moz-range-thumb { height: 13px; width: 13px; border-radius: 
 .admin-row { display: flex; gap: 8px; }
 .admin-row .guestbook-input { flex: 1; min-width: 0; }
 
-/* --- Hand-made touches --- */
+/* --- Small touches --- */
 .donate-pill { transform: rotate(-1deg); }
-.enter-title { font-family: 'Caveat', cursive; font-size: 34px; font-weight: 700; }
