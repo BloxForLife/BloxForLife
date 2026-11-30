@@ -468,6 +468,3 @@ input[type=range]::-moz-range-thumb { height: 13px; width: 13px; border-radius: 
 .wall-entry-pin { font-size: 10px; color: var(--text-muted); }
 .admin-row { display: flex; gap: 8px; }
 .admin-row .guestbook-input { flex: 1; min-width: 0; }
-
-/* --- Small touches --- */
-.donate-pill { transform: rotate(-1deg); }
