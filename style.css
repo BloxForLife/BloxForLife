@@ -476,10 +476,3 @@ input[type=range]::-moz-range-thumb { height: 13px; width: 13px; border-radius: 
 /* --- Hand-made touches --- */
 .donate-pill { transform: rotate(-1deg); }
 .enter-title { font-family: 'Caveat', cursive; font-size: 34px; font-weight: 700; }
-.signoff {
-    font-family: 'Caveat', cursive;
-    font-size: 20px;
-    color: var(--text-muted);
-    transform: rotate(-2deg);
-    display: inline-block;
-}
