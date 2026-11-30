@@ -123,9 +123,11 @@ h1 {
 .profile-section { padding: 26px 0; }
 
 .eyebrow {
-    font-size: 14px;
+    font-size: 11px;
     font-weight: 600;
-    color: var(--accent);
+    letter-spacing: 1.6px;
+    text-transform: uppercase;
+    color: var(--text-muted);
     margin-bottom: 14px;
 }
 
