@@ -137,24 +137,6 @@ h1 {
 .stack-line i { color: var(--accent); margin-right: 4px; }
 .dot-sep { color: var(--text-muted); }
 
-/* --- Projects --- */
-.project-row {
-    display: flex; align-items: center; gap: 14px;
-    text-decoration: none; color: inherit;
-    padding: 12px 14px;
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    background: var(--surface);
-    transition: border-color 0.2s ease, transform 0.2s ease;
-}
-.project-row:hover { border-color: var(--accent); transform: translateX(3px); }
-.project-icon { width: 40px; height: 40px; border-radius: 8px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
-.fbi-icon { background: rgba(0, 40, 104, 0.25); border: 1px solid rgba(255, 215, 0, 0.25); }
-.project-info { flex-grow: 1; }
-.project-name { font-size: 13px; font-weight: 600; color: var(--text); }
-.project-desc { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
-.project-arrow { color: var(--text-muted); font-size: 13px; transition: transform 0.2s ease, color 0.2s ease; }
-.project-row:hover .project-arrow { color: var(--accent); transform: translateX(2px); }
 
 /* --- Spotify --- */
 .spotify-widget {
@@ -430,12 +412,6 @@ input[type=range]::-moz-range-thumb { height: 13px; width: 13px; border-radius: 
 .admin-count { letter-spacing: 0; }
 .wall-action-btn:disabled { opacity: 0.5; cursor: default; }
 
-/* --- Lego fund bar --- */
-.fund { width: 260px; max-width: 100%; margin: 12px auto 0; }
-.fund-track { height: 6px; border-radius: 3px; background: var(--surface); border: 1px solid var(--border); overflow: hidden; }
-.fund-fill { height: 100%; width: 0; background: var(--accent); border-radius: 3px; transition: width 0.8s cubic-bezier(0.25, 1, 0.5, 1); }
-.fund-label { font-size: 11px; color: var(--text-muted); margin-top: 6px; font-variant-numeric: tabular-nums; }
-
 /* --- Poll --- */
 .poll-question { font-size: 15px; font-weight: 600; color: var(--text); margin-bottom: 12px; }
 .poll-options { display: flex; flex-direction: column; gap: 8px; }
@@ -470,3 +446,53 @@ input[type=range]::-moz-range-thumb { height: 13px; width: 13px; border-radius: 
 .wall-entry-pin { font-size: 10px; color: var(--text-muted); }
 .admin-row { display: flex; gap: 8px; }
 .admin-row .guestbook-input { flex: 1; min-width: 0; }
+
+/* --- Project cards --- */
+.project-cards { display: flex; flex-direction: column; gap: 14px; }
+.project-card {
+    display: block;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    color: inherit;
+    text-decoration: none;
+    transition: border-color 0.2s ease, transform 0.2s ease;
+}
+.project-card-link:hover { border-color: var(--accent); transform: translateY(-2px); }
+.project-media {
+    aspect-ratio: 5 / 3; /* the car screen is 800x480 */
+    background: #0b0b0d;
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    overflow: hidden;
+}
+.project-media img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.project-media-logo { aspect-ratio: 5 / 2; background: radial-gradient(circle at center, rgba(199, 154, 86, 0.10), transparent 70%), #0b0b0d; }
+.project-media-logo img { width: 72px; height: 72px; object-fit: contain; }
+.screen-placeholder {
+    display: flex; flex-direction: column; align-items: center; gap: 10px;
+    color: var(--text-muted); font-size: 12px;
+}
+.screen-placeholder i { font-size: 34px; color: var(--accent); opacity: 0.8; }
+.project-body { padding: 16px 18px 18px; }
+.project-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.project-title { font-family: 'Fraunces', serif; font-size: 19px; font-weight: 600; color: var(--text); }
+.project-status {
+    font-size: 10px; font-weight: 600; letter-spacing: 0.6px; text-transform: uppercase;
+    color: var(--text-muted); border: 1px solid var(--border); border-radius: 20px; padding: 3px 9px;
+    flex-shrink: 0;
+}
+.project-status.live { color: #3ba55d; border-color: rgba(59, 165, 93, 0.35); background: rgba(59, 165, 93, 0.08); }
+.project-sub { font-size: 12px; color: var(--accent); margin-top: 2px; }
+.project-text { font-size: 13px; line-height: 1.6; color: var(--text); margin-top: 10px; }
+.project-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+.project-tags span {
+    font-size: 11px; color: var(--text-muted);
+    background: rgba(255, 255, 255, 0.04); border: 1px solid var(--border);
+    border-radius: 6px; padding: 3px 8px;
+}
+.project-more { font-size: 12px; color: var(--text-muted); margin-top: 12px; transition: color 0.2s ease; }
+.project-more i { font-size: 11px; margin-left: 4px; transition: transform 0.2s ease; }
+.project-card-link:hover .project-more { color: var(--accent); }
+.project-card-link:hover .project-more i { transform: translateX(3px); }

@@ -25,21 +25,6 @@
                 <div class="divider"></div>
 
                 <section class="profile-section">
-                    <div class="eyebrow">Lego fund bar</div>
-                    <form id="fund-form" class="guestbook-form">
-                        <div class="admin-row">
-                            <input type="number" id="fund-saved" class="guestbook-input" placeholder="Saved so far" min="0" step="0.01" inputmode="decimal" required>
-                            <input type="number" id="fund-goal" class="guestbook-input" placeholder="Goal" min="0" step="0.01" inputmode="decimal" required>
-                            <input type="text" id="fund-currency" class="guestbook-input" placeholder="$" maxlength="4" style="max-width: 64px;">
-                        </div>
-                        <button type="submit" class="ctrl-btn guestbook-submit">Save</button>
-                        <div class="guestbook-status" id="fund-status">Shows under the Lego pill on your site. Set the goal to 0 to hide it.</div>
-                    </form>
-                </section>
-
-                <div class="divider"></div>
-
-                <section class="profile-section">
                     <div class="eyebrow">Poll</div>
                     <div id="poll-current"></div>
                     <form id="poll-form" class="guestbook-form">
@@ -272,30 +257,8 @@
 
         async function loadExtras() {
             const data = await fetch('/api/extras', { credentials: 'same-origin' }).then(r => r.json());
-            if (data.fund) {
-                document.getElementById('fund-saved').value = data.fund.saved;
-                document.getElementById('fund-goal').value = data.fund.goal;
-                document.getElementById('fund-currency').value = data.fund.currency;
-            }
             renderPollAdmin(data.poll);
         }
-
-        document.getElementById('fund-form').addEventListener('submit', async (e) => {
-            e.preventDefault();
-            const status = document.getElementById('fund-status');
-            status.textContent = 'Saving…';
-            try {
-                const data = await extrasPost({
-                    action: 'fund',
-                    saved: document.getElementById('fund-saved').value,
-                    goal: document.getElementById('fund-goal').value,
-                    currency: document.getElementById('fund-currency').value
-                });
-                status.textContent = data.fund ? 'Saved — it updates on your site within a couple of seconds.' : 'Saved — the bar is hidden (goal is 0).';
-            } catch (err) {
-                status.textContent = err.message;
-            }
-        });
 
         document.getElementById('poll-form').addEventListener('submit', async (e) => {
             e.preventDefault();

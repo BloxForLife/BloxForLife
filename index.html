@@ -42,17 +42,61 @@
                 <div class="meta-line">Cairo · <span id="local-time">--:--:--</span> · <span id="weather-info"><i class="fa-solid fa-cloud"></i> --°C</span></div>
 
                 <div class="donate-pill">🏎️ saving up for the Red Bull F1 lego set</div>
-                <div class="fund" id="fund" style="display: none;">
-                    <div class="fund-track"><div class="fund-fill" id="fund-fill"></div></div>
-                    <div class="fund-label" id="fund-label"></div>
-                </div>
             </header>
 
             <div class="divider"></div>
 
             <section class="profile-section">
+                <div class="eyebrow">stuff i made</div>
+                <div class="project-cards">
+
+                    <article class="project-card">
+                        <div class="project-media project-media-screen">
+                            <!-- swap this placeholder for a screenshot: <img src="drive-home.png" alt="Drive Home on the car screen"> -->
+                            <div class="screen-placeholder">
+                                <i class="fa-solid fa-car-side"></i>
+                                <span>screenshots coming soon</span>
+                            </div>
+                        </div>
+                        <div class="project-body">
+                            <div class="project-head">
+                                <div class="project-title">Drive Home</div>
+                                <span class="project-status live">in my car rn</span>
+                            </div>
+                            <div class="project-sub">Android car launcher · v1.11</div>
+                            <p class="project-text">my own home screen for my car's 800×480 screen. it shows what's playing (with colours from the album art), the clock and weather, my speed, a live map, trip info and an app dock, plus a dim screensaver and a welcome animation when the car starts.</p>
+                            <div class="project-tags">
+                                <span>Android 13</span><span>800×480</span><span>OpenStreetMap</span>
+                            </div>
+                        </div>
+                    </article>
+
+                    <a href="fbi.html" class="project-card project-card-link">
+                        <div class="project-media project-media-logo">
+                            <img src="FBI.png" alt="FBI badge">
+                        </div>
+                        <div class="project-body">
+                            <div class="project-head">
+                                <div class="project-title">NYCRPP FBI Utilities</div>
+                                <span class="project-status">retired</span>
+                            </div>
+                            <div class="project-sub">Discord bot · Python</div>
+                            <p class="project-text">ran the FBI side of the NYC Roleplay server: cases, evidence, warrants, promotions and reports, all from Discord.</p>
+                            <div class="project-tags">
+                                <span>discord.py</span>
+                            </div>
+                            <div class="project-more">read more <i class="fa-solid fa-arrow-right"></i></div>
+                        </div>
+                    </a>
+
+                </div>
+            </section>
+
+            <div class="divider"></div>
+
+            <section class="profile-section">
                 <div class="eyebrow">about me</div>
-                <p class="section-copy">hey, i'm blox! i make discord bots in python. right now i'm doing small gigs to save up for the Technic Red Bull F1 lego set!!</p>
+                <p class="section-copy">hey, i'm blox! i make discord bots in python, and lately a launcher for my car's screen. right now i'm doing small gigs to save up for the Technic Red Bull F1 lego set!!</p>
                 <div class="discord-bio" id="discord-bio" style="display: none;">
                     <div class="discord-bio-label"><i class="fa-brands fa-discord"></i> my discord bio</div>
                     <div class="discord-bio-text" id="discord-bio-text"></div>
@@ -68,22 +112,6 @@
                     <span class="dot-sep">·</span>
                     <span><i class="fa-brands fa-discord"></i> discord.py</span>
                 </div>
-            </section>
-
-            <div class="divider"></div>
-
-            <section class="profile-section">
-                <div class="eyebrow">stuff i made</div>
-                <a href="fbi.html" class="project-row">
-                    <div class="project-icon fbi-icon">
-                        <img src="FBI.png" alt="FBI Logo" style="width: 28px; height: 28px; object-fit: contain;">
-                    </div>
-                    <div class="project-info">
-                        <div class="project-name">NYCRPP | Federal Bureau of Investigation Utilities</div>
-                        <div class="project-desc">NYC Roleplay Police and FBI utilities</div>
-                    </div>
-                    <i class="fa-solid fa-arrow-right project-arrow"></i>
-                </a>
             </section>
 
             <div class="divider"></div>
@@ -967,24 +995,7 @@
                 .catch(() => {});
         }
 
-        // --- LEGO FUND BAR + POLL (both set from the admin page) ---
-        function formatMoney(n, currency) {
-            const text = Number(n).toLocaleString('en-US', { minimumFractionDigits: Number.isInteger(Number(n)) ? 0 : 2, maximumFractionDigits: 2 });
-            // "$" style symbols go in front, codes like "EGP" go after.
-            return /^[A-Za-z]/.test(currency) ? `${text} ${currency}` : `${currency}${text}`;
-        }
-
-        function renderFund(fund) {
-            const box = document.getElementById('fund');
-            if (!fund) { box.style.display = 'none'; return; }
-            const pct = Math.max(0, Math.min(100, Math.round((fund.saved / fund.goal) * 100)));
-            document.getElementById('fund-fill').style.width = `${pct}%`;
-            document.getElementById('fund-label').textContent = pct >= 100
-                ? `${formatMoney(fund.saved, fund.currency)} saved, WE DID IT!! 🏁`
-                : `${formatMoney(fund.saved, fund.currency)} of ${formatMoney(fund.goal, fund.currency)} so far (${pct}%)`;
-            box.style.display = '';
-        }
-
+        // --- POLL (set from the admin page) ---
         function renderPoll(poll) {
             const block = document.getElementById('poll-block');
             if (!poll) { block.style.display = 'none'; return; }
@@ -1049,7 +1060,7 @@
         function loadExtras() {
             fetch('/api/extras', { credentials: 'same-origin' })
                 .then(res => res.json())
-                .then(data => { renderFund(data.fund); renderPoll(data.poll); })
+                .then(data => renderPoll(data.poll))
                 .catch(() => {});
         }
         loadExtras();

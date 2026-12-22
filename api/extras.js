@@ -1,8 +1,7 @@
-// The Lego fund bar and the live poll, /api/extras:
-//   GET                                            -> { fund, poll }
+// The live poll, /api/extras:
+//   GET                                            -> { poll }
 //   POST { action: 'vote', option }                -> vote (or change your vote)
 // Owner only:
-//   POST { action: 'fund', saved, goal, currency } -> set the fund bar (goal 0 hides it)
 //   POST { action: 'poll', question, options[] }   -> start a new poll (replaces the old one)
 //   POST { action: 'poll-close' }                  -> stop voting, keep results up
 //   POST { action: 'poll-remove' }                 -> take the poll down
@@ -12,7 +11,6 @@ import { redisConfigured, redisCommand, redisPipeline } from './_redis.js';
 import { reactorKey } from './_reactions.js';
 import { isBanned } from './_bans.js';
 
-const FUND_KEY = 'fund';
 const POLL_KEY = 'poll';
 const MAX_OPTIONS = 4;
 
@@ -52,26 +50,19 @@ function pollView(poll, flatVotes, viewer) {
 }
 
 async function readAll(req) {
-    const [fundRaw, pollRaw] = await redisCommand(['MGET', FUND_KEY, POLL_KEY]);
-    const fund = parse(fundRaw);
-    const poll = parse(pollRaw);
+    const poll = parse(await redisCommand(['GET', POLL_KEY]));
     const votes = poll ? await redisCommand(['HGETALL', votesKey(poll.id)]) : null;
     return {
-        fund: fund && fund.goal > 0 ? fund : null,
         poll: pollView(poll, votes, reactorKey(req))
     };
 }
 
-function cleanMoney(value) {
-    const n = Number(value);
-    return Number.isFinite(n) && n >= 0 && n <= 1e7 ? Math.round(n * 100) / 100 : null;
-}
 
 export default async function handler(req, res) {
     res.setHeader('Cache-Control', 'no-store');
 
     if (!redisConfigured()) {
-        if (req.method === 'GET') return res.status(200).json({ fund: null, poll: null });
+        if (req.method === 'GET') return res.status(200).json({ poll: null });
         return res.status(503).json({ error: 'Storage not configured' });
     }
 
@@ -79,7 +70,7 @@ export default async function handler(req, res) {
         try {
             return res.status(200).json(await readAll(req));
         } catch {
-            return res.status(200).json({ fund: null, poll: null });
+            return res.status(200).json({ poll: null });
         }
     }
     if (req.method !== 'POST') {
@@ -105,16 +96,6 @@ export default async function handler(req, res) {
     }
 
     if (!isOwner) return res.status(403).json({ error: 'Owner only' });
-
-    if (body.action === 'fund') {
-        const saved = cleanMoney(body.saved);
-        const goal = cleanMoney(body.goal);
-        if (saved === null || goal === null) return res.status(400).json({ error: 'Saved and goal must be numbers' });
-        const currency = typeof body.currency === 'string' ? body.currency.trim().slice(0, 4) : '';
-        await redisCommand(['SET', FUND_KEY, JSON.stringify({ saved, goal, currency: currency || '$', updatedAt: Date.now() })]);
-        await bump();
-        return res.status(200).json({ ok: true, ...(await readAll(req)) });
-    }
 
     if (body.action === 'poll') {
         const question = typeof body.question === 'string' ? body.question.trim().slice(0, 120) : '';
